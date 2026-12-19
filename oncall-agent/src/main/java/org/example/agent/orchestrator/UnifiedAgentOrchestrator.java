@@ -159,7 +159,7 @@ public class UnifiedAgentOrchestrator {
     }
 
     public String getTopologyMermaid() {
-        return orchestratorGraph.getGraph(GraphRepresentation.Type.MERMAID, "OnCallAgent Unified Graph").content();
+        return orchestratorGraph.getGraph(GraphRepresentation.Type.MERMAID, "VigilOps Unified Graph").content();
     }
 
     private Optional<OverAllState> invokeGraph(Map<String, Object> input) {

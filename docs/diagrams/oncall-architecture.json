@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "OnCallAgent v2 智能运维系统全景架构",
+    "title": "VigilOps · 智守 v1 系统全景架构",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "viewBox": [1320, 680],

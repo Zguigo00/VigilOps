@@ -76,7 +76,7 @@ public class WebSearchMcpTool {
                     .build();
             Request req = new Request.Builder()
                     .url(url)
-                    .header("User-Agent", "OnCallAgent-MCP/2.0")
+                    .header("User-Agent", "VigilOps-MCP/1.0")
                     .get()
                     .build();
             try (Response resp = httpClient.newCall(req).execute()) {

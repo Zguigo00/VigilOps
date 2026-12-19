@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>智能OnCall助手 · AIOps Console</title>
+    <title>VigilOps · 智守 — 智能运维排障平台</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
@@ -14,8 +14,8 @@
 <div class="app-layout">
     <aside class="sidebar">
         <div class="sidebar-header">
-            <h2 class="sidebar-title">智能OnCall助手</h2>
-            <p class="sidebar-sub">Rust 审批系统运维 · 真 MCP</p>
+            <h2 class="sidebar-title">VigilOps · 智守</h2>
+            <p class="sidebar-sub">v1 · 多 Agent 图编排 &amp; MCP</p>
         </div>
         <div class="sidebar-content">
             <button class="new-chat-btn" id="newChatBtn">+ 新建对话</button>
@@ -44,7 +44,7 @@
 
         <div class="chat-container">
             <div class="welcome-greeting" id="welcomeGreeting">
-                <h1>你好，我是智能 OnCall 运维助手</h1>
+                <h1>你好，我是 VigilOps · 智守</h1>
                 <p>守护目标场景：Rust + PostgreSQL 政府项目审批系统（知识库 + AI 缺陷分析）</p>
                 <div class="quick-prompts">
                     <button class="quick-prompt" data-role="sre" data-q="请帮我检查当前 Rust 审批系统有哪些活跃告警，并查看关键错误日志">查当前活跃告警与错误日志</button>
@@ -62,7 +62,7 @@
                         <div class="toolbar-left">
                             <label class="toolbar-label">专家角色:</label>
                             <select id="roleSelect" class="toolbar-select">
-                                <option value="general">全能 OnCall 助手</option>
+                                <option value="general">全能运维助手</option>
                                 <option value="sre">值班 SRE 专家</option>
                                 <option value="dba">数据库诊断专家</option>
                                 <option value="kb">知识库架构顾问</option>

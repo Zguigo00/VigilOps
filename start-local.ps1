@@ -55,7 +55,7 @@ if (Test-UrlOk 'http://localhost:9900/api/health') {
 
 Write-Host ''
 Write-Host '======================================================' -ForegroundColor Green
-Write-Host '  OnCallAgent v2 已就绪（零 Docker 双模块真 MCP）' -ForegroundColor Green
+Write-Host '  VigilOps · 智守 v1 已就绪（零 Docker 双模块 MCP）' -ForegroundColor Green
 Write-Host '  Web 控制台 : http://localhost:9900' -ForegroundColor White
 Write-Host '  系统健康   : http://localhost:9900/api/health' -ForegroundColor White
 Write-Host '  MCP 服务端 : http://localhost:9901/health' -ForegroundColor White

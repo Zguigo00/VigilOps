@@ -4,7 +4,7 @@ class OnCallConsoleApp {
         this.sessionId = this.generateSessionId();
         this.isBusy = false;
         this.rolesMap = {
-            general: '全能 OnCall 助手',
+            general: '全能运维助手',
             sre: '值班 SRE 专家',
             dba: '数据库诊断专家',
             kb: '知识库架构顾问'
@@ -466,14 +466,14 @@ class OnCallConsoleApp {
     }
 
     loadSessions() {
-        try { return JSON.parse(localStorage.getItem('oncall_v2_sessions') || '[]'); } catch { return []; }
+        try { return JSON.parse(localStorage.getItem('vigilops_v1_sessions') || localStorage.getItem('oncall_v2_sessions') || '[]'); } catch { return []; }
     }
 
     saveSessionTitle(id, title) {
         if (!this.sessions.find((s) => s.id === id)) {
             this.sessions.unshift({ id, title: title.slice(0, 22) });
             this.sessions = this.sessions.slice(0, 15);
-            localStorage.setItem('oncall_v2_sessions', JSON.stringify(this.sessions));
+            localStorage.setItem('vigilops_v1_sessions', JSON.stringify(this.sessions));
             this.renderHistorySidebar();
         }
     }

@@ -23,4 +23,4 @@ foreach ($pidFile in @('oncall-agent.pid', 'mcp-server.pid')) {
     }
 }
 
-Write-Host 'OnCallAgent 本地服务已全部停止。' -ForegroundColor Green
+Write-Host 'VigilOps · 智守 本地服务已全部停止。' -ForegroundColor Green

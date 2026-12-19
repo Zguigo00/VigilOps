@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "OnCallAgent v2 告警自动排障调用时序",
+    "title": "VigilOps · 智守 v1 告警自动排障时序",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "column_fit": "spread",
