@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "OnCallAgent v2 告警自动排障调用时序",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "viewBox": [1070, 620],
+    "views": [
+      {
+        "id": "ingest-dedup",
+        "label": "告警接入与去重",
+        "focus": ["alertmgr", "webhook", "store"],
+        "note": "接收 Alertmanager firing 报文后写锁原子去重，立即返回 202 不阻塞告警端。"
+      },
+      {
+        "id": "plan-exec-loop",
+        "label": "规划执行重规划",
+        "focus": ["webhook", "supervisor", "rag_llm", "mcp"],
+        "note": "Supervisor 驱动 Planner/Replanner 与 Executor 交替取证，recursionLimit=16 防死循环。"
+      },
+      {
+        "id": "guard-and-close",
+        "label": "只读门禁与收敛",
+        "focus": ["mcp", "target_db", "supervisor", "store", "webhook"],
+        "note": "数据库查询强经 4 层 ReadOnlySqlGuard，结论落盘后支持 resolved 自动收敛。"
+      }
+    ]
+  },
+  "participants": [
+    { "id": "alertmgr", "type": "messagebus", "label": "Alertmanager", "sublabel": "Prometheus 告警", "brand": "prometheus" },
+    { "id": "webhook", "type": "backend", "label": "图编排网关", "sublabel": "Webhook · :9900", "brand": "spring" },
+    { "id": "store", "type": "database", "label": "报告去重库", "sublabel": "IncidentStore" },
+    { "id": "supervisor", "type": "backend", "label": "Supervisor", "sublabel": "Plan · Exec · Replan" },
+    { "id": "rag_llm", "type": "cloud", "label": "RAG 与模型", "sublabel": "Runbook · qwen" },
+    { "id": "mcp", "type": "security", "label": "MCP :9901", "sublabel": "8 工具 · SQL 门禁" },
+    { "id": "target_db", "type": "external", "label": "Rust & PG", "sublabel": "审批服务 · 只读库", "brand": "rust" }
+  ],
+  "segments": [
+    { "from": 152, "to": 248, "label": "1. 告警接入与 60s 原子去重" },
+    { "from": 270, "to": 444, "label": "2. Plan-Execute-Replan 排障循环（recursionLimit=16）" },
+    { "from": 466, "to": 538, "label": "3. 报告落盘与恢复收敛" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "alertmgr", "to": "webhook", "y": 176, "label": "POST /api/alerts/webhook (firing)", "variant": "emphasis" },
+    { "id": "m2", "from": "webhook", "to": "store", "y": 206, "label": "createIfNotDuplicate (60s 写锁)", "variant": "default" },
+    { "id": "m3", "from": "webhook", "to": "alertmgr", "y": 236, "label": "202 Accepted + incidentId", "variant": "return" },
+    { "id": "m4", "from": "webhook", "to": "supervisor", "y": 292, "label": "异步触发 AIOPS 状态图", "variant": "emphasis" },
+    { "id": "m5", "from": "supervisor", "to": "rag_llm", "y": 320, "label": "RAG 检索 Runbook + Planner 规划", "variant": "default" },
+    { "id": "m6", "from": "rag_llm", "to": "supervisor", "y": 348, "label": "命中 Top3 方案 + 排查步骤", "variant": "return" },
+    { "id": "m7", "from": "supervisor", "to": "mcp", "y": 376, "label": "MCP SSE: 日志 / 探活 / 慢 SQL", "variant": "emphasis" },
+    { "id": "m8", "from": "mcp", "to": "target_db", "y": 404, "label": "ReadOnlySqlGuard 放行只读 (≤50 行)", "variant": "security" },
+    { "id": "m9", "from": "mcp", "to": "supervisor", "y": 432, "label": "证据回传 → Replanner 评估收敛", "variant": "return" },
+    { "id": "m10", "from": "supervisor", "to": "store", "y": 488, "label": "落盘排障报告 + P95 耗时 (~85s)", "variant": "emphasis" },
+    { "id": "m11", "from": "alertmgr", "to": "webhook", "y": 520, "label": "resolved 报文 → 标记 RESOLVED", "variant": "dashed" }
+  ],
+  "activations": [
+    { "participant": "webhook", "from": 170, "to": 242, "type": "backend" },
+    { "participant": "store", "from": 200, "to": 220, "type": "database" },
+    { "participant": "supervisor", "from": 286, "to": 496, "type": "backend" },
+    { "participant": "rag_llm", "from": 314, "to": 356, "type": "cloud" },
+    { "participant": "mcp", "from": 370, "to": 438, "type": "security" },
+    { "participant": "target_db", "from": 398, "to": 424, "type": "external" },
+    { "participant": "store", "from": 482, "to": 506, "type": "database" },
+    { "participant": "webhook", "from": 514, "to": 532, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "异步接警与原子防洪",
+      "items": [
+        "多条 firing 合并为单次排障，60s 写锁去重防打爆限流",
+        "Webhook 秒返 202；重启自动将中断 RUNNING 收敛为 FAILED"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "可控循环与流式容错",
+      "items": [
+        "Planner + Executor 交替取证，recursionLimit=16 防止死循环",
+        "关闭 parallelToolCalls + 600ms 探活，避免流式崩溃与假死"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "只读门禁与量化闭环",
+      "items": [
+        "库查强经 4 层 ReadOnlySqlGuard，5s 超时 + 50 行硬上限",
+        "全链路约 85s 输出报告与 P95 耗时，resolved 自动闭环"
+      ]
+    }
+  ]
+}

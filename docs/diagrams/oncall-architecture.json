@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "OnCallAgent v2 智能运维系统全景架构",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "viewBox": [1320, 680],
+    "views": [
+      {
+        "id": "unified-graph",
+        "label": "三类 Agent",
+        "focus": ["webui", "orchestrator", "index_agent", "chat_agent", "aiops_agent", "dashscope"],
+        "note": "顶层 StateGraph 按意图分流至入库、流式问答与自动排障三类 Agent，统一调度与防死循环。"
+      },
+      {
+        "id": "mcp-guard",
+        "label": "MCP 与门禁",
+        "focus": ["aiops_agent", "chat_agent", "mcp_server", "sql_guard", "target_stack"],
+        "note": "独立 MCP Server 进程通过 SSE 暴露 8 个运维工具，数据库查询强经 4 层只读门禁。"
+      },
+      {
+        "id": "rag-hybrid",
+        "label": "RAG 混合评测",
+        "focus": ["index_agent", "chat_agent", "rag_store", "dashscope"],
+        "note": "4 节点入库状态图完成语义分片与原子更新，混合向量/词法检索实测 StrictHit@3 95.8%。"
+      },
+      {
+        "id": "alert-loop",
+        "label": "告警端到端闭环",
+        "focus": ["alertmanager", "orchestrator", "incident_store", "aiops_agent", "mcp_server"],
+        "note": "Webhook 接收后原子去重并异步执行 Plan-Execute-Replan，85 秒内输出排障报告。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "webui",
+      "type": "frontend",
+      "label": "Web 控制台",
+      "sublabel": "SSE 流式 · 4 角色切换",
+      "pos": [40, 260],
+      "size": [156, 66]
+    },
+    {
+      "id": "alertmanager",
+      "type": "messagebus",
+      "label": "Alertmanager",
+      "sublabel": "Webhook 告警入口",
+      "brand": "prometheus",
+      "pos": [40, 460],
+      "size": [156, 66]
+    },
+    {
+      "id": "orchestrator",
+      "type": "backend",
+      "label": "Unified StateGraph",
+      "sublabel": "意图路由 · 记忆 · 门禁",
+      "brand": "spring",
+      "pos": [280, 310],
+      "size": [172, 68],
+      "tag": "Spring AI Alibaba"
+    },
+    {
+      "id": "incident_store",
+      "type": "database",
+      "label": "IncidentReportStore",
+      "sublabel": "60s 原子去重 · P95 统计",
+      "pos": [280, 500],
+      "size": [172, 64]
+    },
+    {
+      "id": "index_agent",
+      "type": "backend",
+      "label": "Knowledge Index",
+      "sublabel": "4 节点文档入库图",
+      "pos": [540, 120],
+      "size": [168, 64]
+    },
+    {
+      "id": "chat_agent",
+      "type": "backend",
+      "label": "Chat ReAct Agent",
+      "sublabel": "4 角色 · 上下文容错",
+      "pos": [540, 310],
+      "size": [168, 64]
+    },
+    {
+      "id": "aiops_agent",
+      "type": "backend",
+      "label": "Plan-Execute-Replan",
+      "sublabel": "Supervisor · 递归上限 16",
+      "pos": [540, 500],
+      "size": [168, 64]
+    },
+    {
+      "id": "rag_store",
+      "type": "database",
+      "label": "RAG 混合向量库",
+      "sublabel": "本地 JSON / Milvus 切换",
+      "pos": [844, 120],
+      "size": [172, 64],
+      "tag": "StrictHit@3 95.8%"
+    },
+    {
+      "id": "dashscope",
+      "type": "cloud",
+      "label": "DashScope LLM",
+      "sublabel": "qwen-plus · embedding-v4",
+      "pos": [844, 310],
+      "size": [172, 64]
+    },
+    {
+      "id": "mcp_server",
+      "type": "backend",
+      "label": "MCP Server :9901",
+      "sublabel": "日志 · 告警 · DB · 搜索",
+      "pos": [844, 500],
+      "size": [172, 64],
+      "tag": "8 Tools · SSE"
+    },
+    {
+      "id": "sql_guard",
+      "type": "security",
+      "label": "ReadOnlySqlGuard",
+      "sublabel": "4 层只读 SQL 校验",
+      "pos": [1110, 500],
+      "size": [164, 64]
+    },
+    {
+      "id": "target_stack",
+      "type": "external",
+      "label": "Rust 审批服务 & PG",
+      "sublabel": "日志 · 健康探活 · 只读库",
+      "brand": "rust",
+      "pos": [1110, 310],
+      "size": [164, 66]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "oncall-agent 主进程 (:9900)",
+      "wraps": ["orchestrator", "incident_store", "index_agent", "chat_agent", "aiops_agent"]
+    },
+    {
+      "kind": "security-group",
+      "label": "oncall-mcp-server 独立进程 (:9901)",
+      "wraps": ["mcp_server", "sql_guard"]
+    }
+  ],
+  "connections": [
+    { "id": "ui-to-orch", "from": "webui", "to": "orchestrator", "label": "SSE / REST", "variant": "emphasis" },
+    { "id": "alert-to-orch", "from": "alertmanager", "to": "orchestrator", "label": "Webhook", "variant": "emphasis" },
+    { "id": "orch-to-index", "from": "orchestrator", "to": "index_agent", "label": "INDEX", "fromSide": "top", "toSide": "left" },
+    { "id": "orch-to-chat", "from": "orchestrator", "to": "chat_agent", "label": "CHAT", "variant": "emphasis" },
+    { "id": "orch-to-aiops", "from": "orchestrator", "to": "aiops_agent", "label": "AIOPS", "variant": "emphasis" },
+    { "id": "orch-to-store", "from": "orchestrator", "to": "incident_store", "label": "去重与落盘", "variant": "dashed", "fromSide": "bottom", "toSide": "top", "labelAt": [366, 439] },
+    { "id": "index-to-rag", "from": "index_agent", "to": "rag_store", "label": "语义入库" },
+    { "id": "chat-to-rag", "from": "chat_agent", "to": "rag_store", "label": "混合检索", "fromSide": "right", "toSide": "bottom" },
+    { "id": "chat-to-llm", "from": "chat_agent", "to": "dashscope", "label": "流式推理", "variant": "emphasis", "labelDy": 14 },
+    { "id": "aiops-to-llm", "from": "aiops_agent", "to": "dashscope", "label": "规划与重规划", "fromSide": "right", "toSide": "bottom" },
+    { "id": "aiops-to-mcp", "from": "aiops_agent", "to": "mcp_server", "label": "MCP SSE", "variant": "emphasis", "labelDy": 14 },
+    { "id": "mcp-to-guard", "from": "mcp_server", "to": "sql_guard", "label": "SQL 门禁", "variant": "security" },
+    { "id": "guard-to-target", "from": "sql_guard", "to": "target_stack", "label": "只读 JDBC", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "统一图编排与防死循环",
+      "items": [
+        "顶层 StateGraph 路由 INDEX / CHAT / AIOPS 三条工作流",
+        "Supervisor 协同 Planner/Replanner 与 Executor，递归上限 16 防死循环",
+        "关闭 parallelToolCalls 规避 DashScope 流式多工具合并异常"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "MCP 独立解耦与只读安全",
+      "items": [
+        "独立 :9901 进程以 MCP SSE 暴露 4 类 8 个工具，600ms 探活快速降级",
+        "4 层 ReadOnlySqlGuard 拦截写操作与危险函数，5s 超时 + 50 行上限",
+        "探测接口禁用重定向并设主机白名单，防止 SSRF"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "RAG 评测与告警端到端闭环",
+      "items": [
+        "12 组网格评测锁优 chunk=400/topK=3，实测 StrictHit@3 达 95.8%",
+        "先向量化成功再删旧数据，避免更新中断造成知识盲区",
+        "Alertmanager Webhook 60s 原子去重 + 异步排障，约 85s 输出报告"
+      ]
+    }
+  ]
+}

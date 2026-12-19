@@ -1,0 +1,47 @@
+server:
+  port: 9901
+
+spring:
+  application:
+    name: oncall-mcp-server
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: oncall-mcp-server
+        version: 2.0.0
+        type: SYNC
+        protocol: SSE
+        sse-endpoint: /sse
+        sse-message-endpoint: /mcp/message
+
+mcp:
+  logs:
+    mode: mock # mock | file
+    max-file-bytes: 524288
+    files:
+      rust-approval-api: ./logs/rust-approval-api.log
+      ai-defect-analyzer: ./logs/ai-defect-analyzer.log
+      rag-knowledge-pipeline: ./logs/rag-knowledge-pipeline.log
+      postgresql-slow-log: ./logs/postgresql-slow.log
+  prometheus:
+    mode: mock # mock | prometheus | probe
+    base-url: http://localhost:9090
+    timeout-seconds: 10
+  probe:
+    allowed-hosts:
+      - localhost
+      - 127.0.0.1
+    default-target-url: http://localhost:8080/health
+    latency-threshold-ms: 3000
+  db:
+    mode: mock # mock | jdbc
+    dialect: postgresql # postgresql | mysql
+    url: ""
+    username: ""
+    password: ""
+    query-timeout-seconds: 5
+    max-rows: 50
+  websearch:
+    mode: hybrid # hybrid | live | mock
+    timeout-ms: 6000

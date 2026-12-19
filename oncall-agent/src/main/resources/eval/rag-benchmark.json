@@ -1,0 +1,146 @@
+[
+  {
+    "id": "Q01",
+    "query": "AIAnalysisTimeout 告警的触发阈值是什么？出现什么错误会触发？",
+    "expectedDoc": "ai_analysis_timeout.md",
+    "requiredKeywords": ["30", "Elapsed", "429"]
+  },
+  {
+    "id": "Q02",
+    "query": "AI 项目缺陷分析出现 429 Throttling 限流和 Prompt 过长怎么排查日志？",
+    "expectedDoc": "ai_analysis_timeout.md",
+    "requiredKeywords": ["ai-defect-analyzer", "429", "Throttling"]
+  },
+  {
+    "id": "Q03",
+    "query": "ai-defect-analyzer 并发超时如何做短期止血和长期分片审查修复？",
+    "expectedDoc": "ai_analysis_timeout.md",
+    "requiredKeywords": ["Semaphore", "8000", "Map-Reduce"]
+  },
+  {
+    "id": "Q04",
+    "query": "为什么申报书里包含超长预算表格会导致 AI 缺陷分析变慢？",
+    "expectedDoc": "ai_analysis_timeout.md",
+    "requiredKeywords": ["18000", "Prompt", "推理"]
+  },
+  {
+    "id": "Q05",
+    "query": "RagRetrievalSlow 告警在向量检索延迟超过多少毫秒时触发？",
+    "expectedDoc": "rag_retrieval_slow.md",
+    "requiredKeywords": ["1500ms", "rag-knowledge-pipeline"]
+  },
+  {
+    "id": "Q06",
+    "query": "审批知识库检索慢应该查哪个日志主题和关键字？",
+    "expectedDoc": "rag_retrieval_slow.md",
+    "requiredKeywords": ["rag-knowledge-pipeline", "embedding", "latency"]
+  },
+  {
+    "id": "Q07",
+    "query": "知识库分块大小、overlap、topK 和最低相似度阈值推荐调优成多少？",
+    "expectedDoc": "rag_retrieval_slow.md",
+    "requiredKeywords": ["600~800", "100", "0.15"]
+  },
+  {
+    "id": "Q08",
+    "query": "Milvus 集合报 collection not loaded 或向量索引退化暴力扫描怎么优化？",
+    "expectedDoc": "rag_retrieval_slow.md",
+    "requiredKeywords": ["loadCollection", "IVF_FLAT", "HNSW"]
+  },
+  {
+    "id": "Q09",
+    "query": "Rust 审批服务报 sqlx::Error::PoolTimedOut 是什么原因导致的？",
+    "expectedDoc": "pg_pool_and_locks.md",
+    "requiredKeywords": ["idle in transaction", "事务", "PgPool"]
+  },
+  {
+    "id": "Q10",
+    "query": "PGConnectionPoolExhausted 告警排查需要用哪些数据库诊断工具和 SQL？",
+    "expectedDoc": "pg_pool_and_locks.md",
+    "requiredKeywords": ["inspectDatabaseHealth", "querySlowQueries", "pg_stat_activity"]
+  },
+  {
+    "id": "Q11",
+    "query": "PostgreSQL 长期 idle in transaction 引发 ShareLock 锁阻塞如何紧急止血？",
+    "expectedDoc": "pg_pool_and_locks.md",
+    "requiredKeywords": ["pg_terminate_backend", "idle_in_transaction_session_timeout", "30s"]
+  },
+  {
+    "id": "Q12",
+    "query": "project_reviews 表全表扫描 Seq Scan 慢查询应该建什么索引？",
+    "expectedDoc": "pg_pool_and_locks.md",
+    "requiredKeywords": ["project_reviews", "复合索引", "created_at"]
+  },
+  {
+    "id": "Q13",
+    "query": "DocParseHighMemory 告警触发条件是什么？为什么上传大 PDF 会 OOM？",
+    "expectedDoc": "doc_parse_high_memory.md",
+    "requiredKeywords": ["85%", "pdf_extract", "OOM"]
+  },
+  {
+    "id": "Q14",
+    "query": "并发上传大型政府项目申报书导致 spawn_blocking 内存打满怎么查日志？",
+    "expectedDoc": "doc_parse_high_memory.md",
+    "requiredKeywords": ["rag-knowledge-pipeline", "pdf_extract", "spawn_blocking"]
+  },
+  {
+    "id": "Q15",
+    "query": "大文档解析导致 RSS 飙升的短期止血和流式分页释放方案是什么？",
+    "expectedDoc": "doc_parse_high_memory.md",
+    "requiredKeywords": ["30MB", "Semaphore::new(2)", "drop"]
+  },
+  {
+    "id": "Q16",
+    "query": "扫描版 PDF 一次性解压会导致峰值内存放大多少倍？",
+    "expectedDoc": "doc_parse_high_memory.md",
+    "requiredKeywords": ["40MB", "10~15", "pdf_extract"]
+  },
+  {
+    "id": "Q17",
+    "query": "RustServiceUnavailable 告警的触发阈值是什么？如何区分不可达和 5xx？",
+    "expectedDoc": "rust_service_unavailable.md",
+    "requiredKeywords": ["/health", "5%", "probeTargetService"]
+  },
+  {
+    "id": "Q18",
+    "query": "rust-approval-api 出现 HTTP 500 或线程 panic 应该按什么步骤排查？",
+    "expectedDoc": "rust_service_unavailable.md",
+    "requiredKeywords": ["probeTargetService", "queryLogs", "inspectDatabaseHealth"]
+  },
+  {
+    "id": "Q19",
+    "query": "Rust 审批主服务如何避免 unwrap 崩溃并正确设计 liveness 和 readiness 探针？",
+    "expectedDoc": "rust_service_unavailable.md",
+    "requiredKeywords": ["unwrap", "liveness", "readiness"]
+  },
+  {
+    "id": "Q20",
+    "query": "Rust 审批服务重启循环和级联 500 可能有哪些根因？",
+    "expectedDoc": "rust_service_unavailable.md",
+    "requiredKeywords": ["OOM", "panic", "DSN"]
+  },
+  {
+    "id": "Q21",
+    "query": "StuckApprovalTask 审批卡单告警在 project_reviews 状态卡多久触发？",
+    "expectedDoc": "stuck_approval_task.md",
+    "requiredKeywords": ["ANALYZING", "10", "defect_report"]
+  },
+  {
+    "id": "Q22",
+    "query": "如何排查政府项目 PRJ-2026-0839 卡在 ANALYZING 状态的具体环节？",
+    "expectedDoc": "stuck_approval_task.md",
+    "requiredKeywords": ["executeReadOnlyQuery", "inspectDatabaseHealth", "queryLogs"]
+  },
+  {
+    "id": "Q23",
+    "query": "如何通过任务租约和定时巡检补偿彻底杜绝僵尸审批卡单？",
+    "expectedDoc": "stuck_approval_task.md",
+    "requiredKeywords": ["lease_expires_at", "FAILED_RETRYABLE", "幂等"]
+  },
+  {
+    "id": "Q24",
+    "query": "AI 报告已经生成但状态没更新成 DEFECTS_FOUND 是什么数据库原因？",
+    "expectedDoc": "stuck_approval_task.md",
+    "requiredKeywords": ["ShareLock", "idle in transaction", "DEFECTS_FOUND"]
+  }
+]

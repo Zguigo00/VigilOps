@@ -1,0 +1,51 @@
+target/
+out/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+### VS Code & Local AI Tools ###
+.vscode/
+.claude/
+.cursor/
+.agents/
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Local Secrets & Private Configs ###
+application-local.yml
+**/application-local.yml
+application-*.local.yml
+.env
+.env.*
+*SecretId*
+
+### Personal Notes & Agent Working Docs ###
+简历亮点-源码导读.md
+docs/superpowers/
+docs/diagrams/*.visual-check.*
+
+### Application Logs & Runtime Data ###
+*.log
+*.pid
+logs/
+uploads/
+data/
+volumes/

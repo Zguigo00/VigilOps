@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能OnCall助手 · AIOps Console</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/es/highlight.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">智能OnCall助手</h2>
+            <p class="sidebar-sub">Rust 审批系统运维 · 真 MCP</p>
+        </div>
+        <div class="sidebar-content">
+            <button class="new-chat-btn" id="newChatBtn">+ 新建对话</button>
+
+            <div class="sidebar-actions">
+                <button class="side-action-btn" id="openReportsBtn">📋 排障报告历史</button>
+                <button class="side-action-btn" id="openRagBtn">📊 知识库与 RAG 评测</button>
+                <button class="side-action-btn" id="openTopologyBtn">🕸️ 图编排拓扑</button>
+            </div>
+
+            <div class="chat-history-section">
+                <div class="history-header">近期对话</div>
+                <div class="chat-history-list" id="chatHistoryList"></div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="status-pills" id="statusPills">
+                <span class="pill pill-muted" id="mcpStatusPill">MCP: 检测中...</span>
+                <span class="pill pill-muted" id="vectorStatusPill">向量库: 检测中...</span>
+            </div>
+            <button class="ai-ops-btn" id="aiOpsBtn">⚡ 一键 AI Ops 排障</button>
+        </header>
+
+        <div class="chat-container">
+            <div class="welcome-greeting" id="welcomeGreeting">
+                <h1>你好，我是智能 OnCall 运维助手</h1>
+                <p>守护目标场景：Rust + PostgreSQL 政府项目审批系统（知识库 + AI 缺陷分析）</p>
+                <div class="quick-prompts">
+                    <button class="quick-prompt" data-role="sre" data-q="请帮我检查当前 Rust 审批系统有哪些活跃告警，并查看关键错误日志">查当前活跃告警与错误日志</button>
+                    <button class="quick-prompt" data-role="dba" data-q="检查 PostgreSQL 连接池使用率、慢查询和锁阻塞情况，分析 PoolTimedOut 根因">PostgreSQL 锁阻塞与慢查询诊断</button>
+                    <button class="quick-prompt" data-role="kb" data-q="政府项目审批任务卡在 ANALYZING 状态应该按什么步骤排查和恢复？">查询审批卡单 Runbook</button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <div class="chat-input-container">
+                <div class="input-card">
+                    <textarea id="messageInput" rows="2" placeholder="输入排障问题，Enter 发送 / Shift+Enter 换行..."></textarea>
+                    <div class="input-toolbar">
+                        <div class="toolbar-left">
+                            <label class="toolbar-label">专家角色:</label>
+                            <select id="roleSelect" class="toolbar-select">
+                                <option value="general">全能 OnCall 助手</option>
+                                <option value="sre">值班 SRE 专家</option>
+                                <option value="dba">数据库诊断专家</option>
+                                <option value="kb">知识库架构顾问</option>
+                            </select>
+                            <select id="modeSelect" class="toolbar-select">
+                                <option value="stream" selected>流式 SSE</option>
+                                <option value="quick">同步快速</option>
+                            </select>
+                            <button class="icon-btn" id="uploadBtn" title="上传 Markdown/TXT 运维文档">📎 上传文档</button>
+                            <input type="file" id="fileInput" accept=".txt,.md" style="display:none">
+                        </div>
+                        <button class="send-btn" id="sendButton">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 通用信息抽屉/弹窗 -->
+<div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-panel">
+        <div class="modal-header">
+            <h3 id="modalTitle">详情</h3>
+            <button class="modal-close" id="modalCloseBtn">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

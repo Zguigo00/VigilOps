@@ -1,0 +1,100 @@
+server:
+  port: 9900
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  config:
+    import: optional:file:./application-local.yml,optional:file:../application-local.yml
+  ai:
+    dashscope:
+      enabled: false
+      api-key: ${DASHSCOPE_API_KEY:}
+      chat:
+        options:
+          model: ${CHAT_MODEL:qwen-plus}
+          timeout: 180000
+      retry:
+        max-attempts: 3
+        backoff:
+          initial-interval: 2000
+          multiplier: 2
+          max-interval: 10000
+    mcp:
+      client:
+        enabled: true
+        initialized: false
+        name: oncall-agent-mcp-client
+        version: 2.0.0
+        request-timeout: 30s
+        type: SYNC
+        sse:
+          connections:
+            oncall-ops:
+              url: ${MCP_SERVER_URL:http://localhost:9901}
+              sse-endpoint: /sse
+
+file:
+  upload:
+    path: ./uploads
+    allowed-extensions: txt,md
+
+local:
+  vector-store:
+    path: ./data/local-vectors.json
+
+milvus:
+  enabled: false
+  host: localhost
+  port: 19530
+  username: ""
+  password: ""
+  database: default
+  timeout: 10000
+
+dashscope:
+  api:
+    key: ${DASHSCOPE_API_KEY:${spring.ai.dashscope.api-key:}}
+  embedding:
+    model: text-embedding-v4
+
+document:
+  chunk:
+    max-size: 800
+    overlap: 100
+
+rag:
+  top-k: 3
+  model: "${CHAT_MODEL:qwen-plus}"
+  hybrid-weight: 0.25
+  min-score: 0.15
+  eval:
+    docs-dir: ./aiops-docs
+    report-path: ./data/rag-eval-report.json
+
+index:
+  llm-enrich: false
+
+chat:
+  session:
+    max-window-pairs: 6
+    ttl-minutes: 120
+
+aiops:
+  max-steps: 16
+  reports:
+    path: ./data/incident-reports.json
+  webhook:
+    dedup-window-seconds: 60
+
+# 保留旧配置键兼容（Mock 工具已迁移至 oncall-mcp-server）
+prometheus:
+  base-url: http://localhost:9090
+  timeout: 10
+  mock-enabled: true
+
+cls:
+  mock-enabled: true
